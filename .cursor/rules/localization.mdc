@@ -1,0 +1,10 @@
+---
+description: Любой игровой текст сразу локализовать на английский и русский
+alwaysApply: true
+---
+
+# Локализация
+
+Новый пользовательский текст сразу добавляй в `en_us.json` и `ru_ru.json`.
+
+В коде для игрока используй `Component.translatable`, а не `Component.literal`.

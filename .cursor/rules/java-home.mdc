@@ -1,0 +1,12 @@
+---
+description: JDK 21 уже задан в проекте, не прописывай JAVA_HOME в каждой команде
+alwaysApply: true
+---
+
+# JDK
+
+Не задавай `JAVA_HOME` в каждой shell-команде.
+
+`gradlew.bat` сам находит `C:\Program Files\Microsoft\jdk-21*`. В `gradle.properties` задан `org.gradle.java.home`.
+
+Запускай просто `.\gradlew.bat compileJava` или `.\gradlew.bat runClient`.
