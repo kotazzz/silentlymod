@@ -1,7 +1,7 @@
 package dev.silently.event;
 
+import dev.silently.inventory.FakeSlots;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
@@ -41,8 +41,8 @@ public final class InventoryMoveEvent implements AmbientEvent {
         ItemStack displaced = inventory.getItem(destination).copy();
         inventory.setItem(source, displaced);
         inventory.setItem(destination, moving);
-        syncSlot(player, source);
-        syncSlot(player, destination);
+        FakeSlots.syncSlot(player, source);
+        FakeSlots.syncSlot(player, destination);
         player.inventoryMenu.broadcastChanges();
         if (player.containerMenu != player.inventoryMenu) {
             player.containerMenu.broadcastChanges();
@@ -62,9 +62,5 @@ public final class InventoryMoveEvent implements AmbientEvent {
                 displaced.getHoverName(),
                 destination
         ));
-    }
-
-    private static void syncSlot(ServerPlayer player, int slot) {
-        player.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, slot, player.getInventory().getItem(slot)));
     }
 }

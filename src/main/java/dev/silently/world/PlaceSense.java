@@ -41,6 +41,11 @@ public final class PlaceSense {
         return player.getY() < 48.0 && player.serverLevel().getMaxLocalRawBrightness(eye) <= 4;
     }
 
+    public static boolean darkOrNight(ServerPlayer player) {
+        BlockPos eye = BlockPos.containing(player.getEyePosition());
+        return player.serverLevel().isNight() || player.serverLevel().getMaxLocalRawBrightness(eye) <= 7;
+    }
+
     public static boolean hungry(ServerPlayer player) {
         return player.getFoodData().getFoodLevel() <= 14;
     }

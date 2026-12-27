@@ -7,7 +7,9 @@ public enum CurseKind {
     GUILT("guilt"),
     FRAGILE("fragile"),
     STEPS("steps"),
-    NAMELESS("nameless");
+    NAMELESS("nameless"),
+    DOOR_STUCK("door_stuck"),
+    MAP_FOLD("map_fold");
 
     private final String id;
 

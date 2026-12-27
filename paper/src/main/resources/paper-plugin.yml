@@ -1,0 +1,20 @@
+name: Silently
+version: '${version}'
+main: dev.silently.paper.SilentlyPaperPlugin
+description: Ambient events for Paper dedicated servers.
+api-version: '26.3'
+authors: [Silently]
+folia-supported: false
+permissions:
+  silently.admin:
+    description: Staff-only Silently commands (hidden from default players)
+    default: op
+  silently.bypass:
+    description: Immune to ambient event rolls
+    default: op
+  silently.ambient:
+    description: Can receive ambient events
+    default: true
+  silently.ambient.*:
+    description: Can receive a specific ambient event
+    default: true

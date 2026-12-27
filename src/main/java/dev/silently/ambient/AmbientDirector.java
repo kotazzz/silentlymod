@@ -1,5 +1,6 @@
 package dev.silently.ambient;
 
+import dev.silently.config.SilentlySettings;
 import dev.silently.event.AmbientEvent;
 import dev.silently.event.AmbientEvents;
 import dev.silently.event.TriggerResult;
@@ -44,7 +45,11 @@ public final class AmbientDirector {
 
     private static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
-        if (server.getTickCount() % 20 != 0) {
+        int interval = Math.max(1, SilentlySettings.checkIntervalTicks());
+        if (server.getTickCount() % interval != 0) {
+            return;
+        }
+        if (!SilentlySettings.ambientEnabled()) {
             return;
         }
         List<ServerPlayer> players = server.getPlayerList().getPlayers();
@@ -68,17 +73,24 @@ public final class AmbientDirector {
     }
 
     private static boolean roll(ServerPlayer player, boolean forced) {
+        if (!SilentlySettings.ambientEnabled()) {
+            return false;
+        }
+        if (!forced && !SilentlySettings.canReceiveAmbient(player)) {
+            return false;
+        }
         long now = player.serverLevel().getGameTime();
         UUID playerId = player.getUUID();
         if (!forced && now < nextRoll.getOrDefault(playerId, 0L)) {
             return false;
         }
-        if (!forced && player.getRandom().nextInt(80) != 0) {
+        if (!forced && player.getRandom().nextInt(Math.max(1, SilentlySettings.rollChance())) != 0) {
             return false;
         }
         fillPool(player, now, forced);
         RandomSource random = player.getRandom();
-        for (int attempt = 0; attempt < 4 && !pool.isEmpty(); attempt++) {
+        int attempts = Math.max(1, SilentlySettings.rollAttempts());
+        for (int attempt = 0; attempt < attempts && !pool.isEmpty(); attempt++) {
             AmbientEvent event = take(random);
             if (event == null) {
                 break;
@@ -92,10 +104,14 @@ public final class AmbientDirector {
             }
             cooldowns.computeIfAbsent(playerId, id -> new HashMap<>()).put(
                     event.id(),
-                    now + (forced ? 0 : event.ambientCooldownTicks())
+                    now + (forced ? 0 : SilentlySettings.cooldownTicks(event))
             );
             if (!forced) {
-                nextRoll.put(playerId, now + 20L * (90 + random.nextInt(41)));
+                int min = SilentlySettings.nextRollMinSeconds();
+                int max = SilentlySettings.nextRollMaxSeconds();
+                int span = Math.max(0, max - min);
+                int seconds = min + (span == 0 ? 0 : random.nextInt(span + 1));
+                nextRoll.put(playerId, now + 20L * seconds);
             }
             return true;
         }
@@ -106,6 +122,9 @@ public final class AmbientDirector {
         pool.clear();
         Map<String, Long> own = cooldowns.get(player.getUUID());
         for (AmbientEvent event : AmbientEvents.all()) {
+            if (!SilentlySettings.eventEnabled(event)) {
+                continue;
+            }
             if (!forced && own != null && now < own.getOrDefault(event.id(), 0L)) {
                 continue;
             }
@@ -116,7 +135,7 @@ public final class AmbientDirector {
     private static AmbientEvent take(RandomSource random) {
         int[] weights = new int[pool.size()];
         for (int i = 0; i < pool.size(); i++) {
-            weights[i] = pool.get(i).ambientWeight();
+            weights[i] = SilentlySettings.weight(pool.get(i));
         }
         int total = Weights.total(weights);
         if (total <= 0) {

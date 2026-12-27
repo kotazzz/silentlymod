@@ -1,0 +1,39 @@
+plugins {
+    id 'java'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+repositories {
+    maven {
+        name = 'papermc'
+        url = 'https://repo.papermc.io/repository/maven-public/'
+    }
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.277-stable'
+    compileOnly 'com.google.code.gson:gson:2.11.0'
+}
+
+tasks.named('processResources', ProcessResources) {
+    def props = [version: rootProject.mod_version.toString()]
+    inputs.properties(props)
+    filesMatching(['paper-plugin.yml']) {
+        expand props
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveBaseName = 'silently-paper'
+    archiveVersion = rootProject.mod_version.toString()
+    manifest {
+        attributes(
+                'Implementation-Title': 'Silently',
+                'Implementation-Version': rootProject.mod_version.toString()
+        )
+    }
+}

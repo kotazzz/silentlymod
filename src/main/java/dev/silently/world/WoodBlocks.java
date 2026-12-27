@@ -18,6 +18,24 @@ public final class WoodBlocks {
         return state.getBlock() instanceof DoorBlock && isWood(state.getBlock());
     }
 
+    public static void setWoodenDoorOpen(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, BlockState state, boolean open) {
+        if (!(state.getBlock() instanceof DoorBlock)) {
+            return;
+        }
+        net.minecraft.core.BlockPos lower = state.getValue(DoorBlock.HALF) == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+                ? pos
+                : pos.below();
+        BlockState lowerState = level.getBlockState(lower);
+        if (lowerState.getBlock() == state.getBlock()) {
+            level.setBlock(lower, lowerState.setValue(DoorBlock.OPEN, open), Block.UPDATE_ALL);
+        }
+        net.minecraft.core.BlockPos upper = lower.above();
+        BlockState upperState = level.getBlockState(upper);
+        if (upperState.getBlock() == state.getBlock()) {
+            level.setBlock(upper, upperState.setValue(DoorBlock.OPEN, open), Block.UPDATE_ALL);
+        }
+    }
+
     public static boolean isWoodenTrapdoor(BlockState state) {
         return state.getBlock() instanceof TrapDoorBlock && isWood(state.getBlock());
     }

@@ -16,6 +16,8 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import com.mojang.authlib.GameProfile;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public final class ClientCues {
@@ -29,6 +31,11 @@ public final class ClientCues {
     private static int nudgeTicks;
     private static UUID tabId;
     private static int tabTicks;
+    private static UUID pingTarget;
+    private static int pingTicks;
+    private static int pingSaved;
+    private static int badPingTicks;
+    private static final Map<UUID, Integer> badPingSaved = new HashMap<>();
 
     private ClientCues() {
     }
@@ -46,6 +53,8 @@ public final class ClientCues {
                 fakeCommand = "command".equals(data);
             }
             case "tab" -> showTab();
+            case "tab_ping" -> startTabPing(parseTicks(data));
+            case "bad_ping" -> startBadPing(parseTicks(data));
             case "container" -> hideContainerTitle = true;
             case "overlay" -> overlayTicks = parseTicks(data);
             default -> {
@@ -57,6 +66,8 @@ public final class ClientCues {
         tickNudge();
         tickOverlay();
         tickTab();
+        tickTabPing();
+        tickBadPing();
     }
 
     public static void onChat(ClientChatEvent event) {
@@ -94,6 +105,8 @@ public final class ClientCues {
         overlayTicks = 0;
         nudgeTicks = 0;
         removeTab();
+        restoreTabPing();
+        restoreBadPing();
     }
 
     private static void startNudge(String data) {
@@ -204,6 +217,111 @@ public final class ClientCues {
             recent.removeLast();
         }
         minecraft.gui.getChat().addRecentChat("/" + message);
+    }
+
+    private static void startTabPing(int ticks) {
+        restoreTabPing();
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientPacketListener connection = minecraft.getConnection();
+        if (connection == null || minecraft.player == null) {
+            return;
+        }
+        var infos = connection.getOnlinePlayers().stream().toList();
+        if (infos.isEmpty()) {
+            return;
+        }
+        PlayerInfo info = infos.get(minecraft.player.getRandom().nextInt(infos.size()));
+        pingTarget = info.getProfile().getId();
+        pingSaved = info.getLatency();
+        pingTicks = Math.max(1, ticks);
+        setLatency(info, -1);
+    }
+
+    private static void tickTabPing() {
+        if (pingTicks <= 0) {
+            return;
+        }
+        pingTicks--;
+        applyLatency(pingTarget, -1);
+        if (pingTicks == 0) {
+            restoreTabPing();
+        }
+    }
+
+    private static void restoreTabPing() {
+        if (pingTarget != null) {
+            applyLatency(pingTarget, pingSaved);
+        }
+        pingTarget = null;
+        pingTicks = 0;
+        pingSaved = 0;
+    }
+
+    private static void startBadPing(int ticks) {
+        restoreBadPing();
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientPacketListener connection = minecraft.getConnection();
+        if (connection == null) {
+            return;
+        }
+        for (PlayerInfo info : connection.getOnlinePlayers()) {
+            badPingSaved.put(info.getProfile().getId(), info.getLatency());
+            setLatency(info, 1000);
+        }
+        badPingTicks = Math.max(1, ticks);
+    }
+
+    private static void tickBadPing() {
+        if (badPingTicks <= 0) {
+            return;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientPacketListener connection = minecraft.getConnection();
+        if (connection != null) {
+            for (PlayerInfo info : connection.getOnlinePlayers()) {
+                setLatency(info, 1000);
+            }
+        }
+        badPingTicks--;
+        if (badPingTicks == 0) {
+            restoreBadPing();
+        }
+    }
+
+    private static void restoreBadPing() {
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientPacketListener connection = minecraft.getConnection();
+        if (connection != null) {
+            for (Map.Entry<UUID, Integer> entry : badPingSaved.entrySet()) {
+                PlayerInfo info = connection.getPlayerInfo(entry.getKey());
+                if (info != null) {
+                    setLatency(info, entry.getValue());
+                }
+            }
+        }
+        badPingSaved.clear();
+        badPingTicks = 0;
+    }
+
+    private static void applyLatency(UUID id, int latency) {
+        Minecraft minecraft = Minecraft.getInstance();
+        ClientPacketListener connection = minecraft.getConnection();
+        if (connection == null || id == null) {
+            return;
+        }
+        PlayerInfo info = connection.getPlayerInfo(id);
+        if (info != null) {
+            setLatency(info, latency);
+        }
+    }
+
+    private static void setLatency(PlayerInfo info, int latency) {
+        try {
+            var method = PlayerInfo.class.getDeclaredMethod("setLatency", int.class);
+            method.setAccessible(true);
+            method.invoke(info, latency);
+        } catch (ReflectiveOperationException ignored) {
+        }
     }
 
     private static int parseTicks(String data) {

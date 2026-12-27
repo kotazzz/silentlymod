@@ -38,6 +38,21 @@ public final class PhraseLists {
         mobNames.add(translationKey);
     }
 
+    public static void replaceWindowTitles(List<String> values) {
+        windowTitles.clear();
+        windowTitles.addAll(values);
+    }
+
+    public static void replacePaperLines(List<String> values) {
+        paperLines.clear();
+        paperLines.addAll(values);
+    }
+
+    public static void replaceMobNames(List<String> values) {
+        mobNames.clear();
+        mobNames.addAll(values);
+    }
+
     public static List<String> windowTitles() {
         return List.copyOf(windowTitles);
     }

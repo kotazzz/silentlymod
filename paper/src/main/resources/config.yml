@@ -1,0 +1,258 @@
+# Headless test player (1–16 chars). Empty disables spawn and /silently-e2e.
+e2e-player: ""
+
+# Ambient scheduler
+ambient:
+  enabled: true
+  # How often one online player is considered (ticks).
+  check-interval-ticks: 20
+  # 1/N chance to attempt an event on each check.
+  roll-chance: 80
+  # Weighted picks to try after a successful chance roll.
+  roll-attempts: 4
+  # Delay before the next ambient attempt for that player (seconds).
+  next-roll-min-seconds: 90
+  next-roll-max-seconds: 130
+
+# Who receives ambient rolls
+permissions:
+  # Require Bukkit permission silently.ambient (default true for everyone).
+  require-ambient-permission: true
+  # Also require silently.ambient.<event-id> (defaults true via paper-plugin.yml).
+  check-event-permission: true
+  # Extra name deny-list (case-insensitive). silently.bypass also immunizes.
+  bypass-players: []
+
+misc:
+  gui-hit-chance: 0.25
+  gui-hit-cooldown-ticks: 100
+
+phrases:
+  paper-lines:
+    - event.silently.paper.why
+    - event.silently.paper.why_kill
+    - event.silently.paper.bad
+  mob-names:
+    - event.silently.name.watcher
+    - event.silently.name.not_mob
+    - event.silently.name.question
+    - event.silently.name.hello
+    - event.silently.name.behind
+    - event.silently.name.friend
+    - event.silently.name.error
+    - event.silently.name.quiet
+
+# Per-event toggles. weight / cooldown-seconds of -1 keep built-in defaults.
+events:
+  animal_sound:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  armor_float:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  armor_look:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  bed:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  break_sound:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  death_puff:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  door:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  door_sound:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  double_tab:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  fake_command:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  fragile:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  frame:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  furnace:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  ghost_light:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  grazed:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  guilt:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  hidden_sky:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  hit:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  hunger:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  inventory:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  leaves_vanish:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  look_nudge:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  look_up:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  named_mob:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  nameless:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  phantom_record:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  rename:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  sign:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  silent_hurt:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  stare:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  steps:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  swallow_chat:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  switch_sound:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  title:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  torch:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  bad_ping:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  bell:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  campfire:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  candle_dim:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  chest_lid:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  composter:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  door_stuck:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  empty_hand:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  hotbar_nudge:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  lectern:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  light_flicker:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  map_fold:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  minecart:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  note_block:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  shy_light:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  stacked:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  tab_ping:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1
+  villager_hmm:
+    enabled: true
+    weight: -1
+    cooldown-seconds: -1

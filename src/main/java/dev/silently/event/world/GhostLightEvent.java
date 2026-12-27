@@ -2,18 +2,13 @@ package dev.silently.event.world;
 
 import dev.silently.event.AmbientEvent;
 import dev.silently.event.TriggerResult;
+import dev.silently.query.LightSpots;
 import dev.silently.session.ActiveSession;
 import dev.silently.world.PlaceSense;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.UUID;
@@ -39,33 +34,8 @@ public final class GhostLightEvent implements AmbientEvent {
     @Override
     public TriggerResult trigger(ServerPlayer player) {
         ServerLevel level = player.serverLevel();
-        Vec3 eye = player.getEyePosition();
-        Vec3 look = player.getLookAngle();
-        BlockPos placed = null;
-        int light = 1 + player.getRandom().nextInt(4);
-        for (int attempt = 0; attempt < 12; attempt++) {
-            double angle = player.getRandom().nextDouble() * Mth.TWO_PI;
-            double distance = 4.0 + player.getRandom().nextDouble() * 6.0;
-            Vec3 point = new Vec3(
-                    player.getX() + Math.cos(angle) * distance,
-                    player.getY() + player.getRandom().nextInt(3) - 1,
-                    player.getZ() + Math.sin(angle) * distance
-            );
-            Vec3 toward = point.subtract(eye).normalize();
-            if (toward.dot(look) > 0.35) {
-                continue;
-            }
-            BlockPos pos = BlockPos.containing(point);
-            if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir()) {
-                continue;
-            }
-            BlockState state = Blocks.LIGHT.defaultBlockState()
-                    .setValue(LightBlock.LEVEL, light)
-                    .setValue(LightBlock.WATERLOGGED, false);
-            level.setBlock(pos, state, Block.UPDATE_ALL);
-            placed = pos.immutable();
-            break;
-        }
+        int light = LightSpots.randomGhostLevel(player);
+        BlockPos placed = LightSpots.placeBehindLook(level, player, light);
         if (placed == null) {
             return TriggerResult.fail(Component.translatable("commands.silently.event.ghost_light.failure"));
         }
@@ -127,13 +97,7 @@ public final class GhostLightEvent implements AmbientEvent {
         }
 
         private void remove() {
-            if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null) {
-                level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
-            }
-            BlockState state = level.getBlockState(pos);
-            if (state.is(Blocks.LIGHT) && state.getValue(LightBlock.LEVEL) == light) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-            }
+            LightSpots.remove(level, pos, light);
         }
 
         private Component playerName() {

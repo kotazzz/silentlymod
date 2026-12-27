@@ -1,5 +1,6 @@
 package dev.silently.event;
 
+import dev.silently.config.SilentlySettings;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -49,18 +50,22 @@ public final class GuiHit {
 
     private static void tryHit(ServerPlayer player, boolean force) {
         long now = player.serverLevel().getGameTime();
+        int cooldown = Math.max(0, SilentlySettings.guiHitCooldownTicks());
         if (!force) {
             Long allowedAt = nextHit.get(player.getUUID());
             if (allowedAt != null && now < allowedAt) {
                 return;
             }
-            nextHit.put(player.getUUID(), now + COOLDOWN_TICKS);
-            if (player.getRandom().nextFloat() >= CHANCE) {
+            nextHit.put(player.getUUID(), now + cooldown);
+            if (player.getRandom().nextFloat() >= (float) SilentlySettings.guiHitChance()) {
                 return;
             }
         }
         strike(player);
-        nextHit.put(player.getUUID(), now + COOLDOWN_TICKS);
+        if (!force) {
+            AmbientEvents.log("hit", player.getGameProfile().getName(), true, false);
+        }
+        nextHit.put(player.getUUID(), now + cooldown);
     }
 
     private static void strike(ServerPlayer player) {
